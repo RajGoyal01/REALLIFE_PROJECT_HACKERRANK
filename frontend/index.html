@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EvidenceAI — Multi-Modal Claim Verification</title>
+    <meta name="description" content="AI-powered damage claim verification using multi-modal evidence review with image analysis.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Particle Background Canvas -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Ambient Gradient Orbs -->
+    <div class="ambient-bg">
+        <div class="ambient-orb ambient-orb--1"></div>
+        <div class="ambient-orb ambient-orb--2"></div>
+        <div class="ambient-orb ambient-orb--3"></div>
+        <div class="ambient-orb ambient-orb--4"></div>
+    </div>
+
+    <!-- ═══════════════ SIDEBAR ═══════════════ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar__brand">
+            <div class="brand-logo">
+                <div class="brand-logo__icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                </div>
+                <div class="brand-logo__text">
+                    <span class="brand-name">Evidence<span class="brand-accent">AI</span></span>
+                    <span class="brand-tag">Claim Verification</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar__nav">
+            <div class="nav-section-label">NAVIGATION</div>
+            <a href="#" class="nav-item active" data-section="dashboard" id="nav-dashboard">
+                <div class="nav-item__icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                </div>
+                <span>Dashboard</span>
+                <div class="nav-item__indicator"></div>
+            </a>
+            <a href="#" class="nav-item" data-section="claims" id="nav-claims">
+                <div class="nav-item__icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                </div>
+                <span>Claims</span>
+            </a>
+            <a href="#" class="nav-item" data-section="analyze" id="nav-analyze">
+                <div class="nav-item__icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                </div>
+                <span>Analyze</span>
+            </a>
+            <a href="#" class="nav-item" data-section="results" id="nav-results">
+                <div class="nav-item__icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <span>Results</span>
+            </a>
+
+            <div class="nav-section-label" style="margin-top:28px">ACTIONS</div>
+            <button class="nav-item nav-item--action" id="runAnalysisBtn">
+                <div class="nav-item__icon nav-item__icon--glow">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                </div>
+                <span>Run Analysis</span>
+            </button>
+            <button class="nav-item nav-item--action" id="exportBtn">
+                <div class="nav-item__icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </div>
+                <span>Export CSV</span>
+            </button>
+        </nav>
+
+        <div class="sidebar__footer">
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                <svg class="theme-icon theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <svg class="theme-icon theme-icon--light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <div class="version-tag">v1.0 &mdash; Hackathon 2026</div>
+        </div>
+    </aside>
+
+    <!-- ═══════════════ MAIN ═══════════════ -->
+    <main class="main" id="main">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar__left">
+                <button class="topbar__menu-btn" id="menuToggle" aria-label="Menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <h1 class="topbar__title" id="pageTitle">Dashboard</h1>
+            </div>
+            <div class="topbar__right">
+                <div class="live-badge" id="liveBadge">
+                    <span class="live-dot"></span>
+                    <span>System Ready</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ══════════ DASHBOARD PAGE ══════════ -->
+        <section class="page page--active" id="page-dashboard">
+            <div class="kpi-row">
+                <div class="kpi-card kpi-card--blue">
+                    <div class="kpi-card__glow"></div>
+                    <div class="kpi-card__content">
+                        <div class="kpi-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                        <div class="kpi-data">
+                            <div class="kpi-value" id="kpiTotal">0</div>
+                            <div class="kpi-label">Total Claims</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card__bar"><div class="kpi-card__bar-fill" style="width:100%"></div></div>
+                </div>
+                <div class="kpi-card kpi-card--green">
+                    <div class="kpi-card__glow"></div>
+                    <div class="kpi-card__content">
+                        <div class="kpi-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                        <div class="kpi-data">
+                            <div class="kpi-value" id="kpiSupported">0</div>
+                            <div class="kpi-label">Supported</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card__bar"><div class="kpi-card__bar-fill" id="barSupported" style="width:0%"></div></div>
+                </div>
+                <div class="kpi-card kpi-card--red">
+                    <div class="kpi-card__glow"></div>
+                    <div class="kpi-card__content">
+                        <div class="kpi-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+                        <div class="kpi-data">
+                            <div class="kpi-value" id="kpiContradicted">0</div>
+                            <div class="kpi-label">Contradicted</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card__bar"><div class="kpi-card__bar-fill" id="barContradicted" style="width:0%"></div></div>
+                </div>
+                <div class="kpi-card kpi-card--amber">
+                    <div class="kpi-card__glow"></div>
+                    <div class="kpi-card__content">
+                        <div class="kpi-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+                        <div class="kpi-data">
+                            <div class="kpi-value" id="kpiInsufficient">0</div>
+                            <div class="kpi-label">Insufficient</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card__bar"><div class="kpi-card__bar-fill" id="barInsufficient" style="width:0%"></div></div>
+                </div>
+            </div>
+
+            <div class="grid-2-1">
+                <div class="card">
+                    <div class="card__header"><h3>Claim Status Distribution</h3></div>
+                    <div class="card__body" style="display:flex;align-items:center;justify-content:center;gap:40px;flex-wrap:wrap;min-height:240px">
+                        <div class="donut-wrapper">
+                            <canvas id="donutCanvas" width="220" height="220"></canvas>
+                            <div class="donut-center">
+                                <span class="donut-num" id="donutNum">0</span>
+                                <span class="donut-sub">Total</span>
+                            </div>
+                        </div>
+                        <div class="legend" id="donutLegend"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card__header"><h3>Object Breakdown</h3></div>
+                    <div class="card__body" id="objectBreakdown">
+                        <div class="empty-placeholder">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                            <span>Upload data to see breakdown</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card__header"><h3>Issue Types</h3></div>
+                <div class="card__body" id="issueTypesChart">
+                    <div class="empty-placeholder">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        <span>No data yet &mdash; upload claims to begin</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card__header">
+                    <h3>Recent Claims</h3>
+                    <button class="btn btn--ghost btn--sm" id="goToResults">View All &rarr;</button>
+                </div>
+                <div class="card__body card__body--flush">
+                    <div class="table-wrap">
+                        <table class="tbl" id="recentTable">
+                            <thead><tr><th>User</th><th>Object</th><th>Issue</th><th>Status</th><th>Severity</th><th>Evidence</th><th>Risk</th></tr></thead>
+                            <tbody id="recentBody">
+                                <tr><td colspan="7"><div class="empty-placeholder"><span>No claims loaded</span></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════ CLAIMS PAGE ══════════ -->
+        <section class="page" id="page-claims">
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-zone__ripple"></div>
+                <div class="upload-zone__content">
+                    <div class="upload-zone__icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    </div>
+                    <h3>Drop your <code>claims.csv</code> here</h3>
+                    <p>or click to browse files</p>
+                    <input type="file" id="mainCsvInput" accept=".csv" hidden>
+                </div>
+            </div>
+
+            <div class="upload-row">
+                <div class="upload-mini" id="uploadHistory">
+                    <input type="file" accept=".csv" hidden>
+                    <div class="upload-mini__icon">📋</div>
+                    <div class="upload-mini__info">
+                        <strong>User History</strong>
+                        <small>user_history.csv</small>
+                    </div>
+                    <span class="upload-mini__badge" id="histBadge">&mdash;</span>
+                </div>
+                <div class="upload-mini" id="uploadEvidence">
+                    <input type="file" accept=".csv" hidden>
+                    <div class="upload-mini__icon">✅</div>
+                    <div class="upload-mini__info">
+                        <strong>Evidence Rules</strong>
+                        <small>evidence_requirements.csv</small>
+                    </div>
+                    <span class="upload-mini__badge" id="evBadge">&mdash;</span>
+                </div>
+                <div class="upload-mini" id="uploadOutput">
+                    <input type="file" accept=".csv" hidden>
+                    <div class="upload-mini__icon">📊</div>
+                    <div class="upload-mini__info">
+                        <strong>Output Results</strong>
+                        <small>output.csv</small>
+                    </div>
+                    <span class="upload-mini__badge" id="outBadge">&mdash;</span>
+                </div>
+            </div>
+
+            <div class="card" id="claimsCard" style="display:none">
+                <div class="card__header">
+                    <h3>Loaded Claims <span class="header-count" id="claimCount"></span></h3>
+                    <div class="card__actions">
+                        <div class="search-field">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" placeholder="Search claims..." id="claimSearchInput">
+                        </div>
+                        <select class="select-field" id="objFilterSelect">
+                            <option value="">All Objects</option>
+                            <option value="car">🚗 Car</option>
+                            <option value="laptop">💻 Laptop</option>
+                            <option value="package">📦 Package</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card__body card__body--flush">
+                    <div class="table-wrap">
+                        <table class="tbl">
+                            <thead><tr><th>#</th><th>User ID</th><th>Object</th><th>Claim</th><th>Images</th><th></th></tr></thead>
+                            <tbody id="claimsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════ ANALYZE PAGE ══════════ -->
+        <section class="page" id="page-analyze">
+            <div class="analyze-layout">
+                <div class="card">
+                    <div class="card__header"><h3>Manual Claim Analysis</h3></div>
+                    <div class="card__body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>User ID</label>
+                                <input type="text" class="input-field" id="aUserId" placeholder="user_001">
+                            </div>
+                            <div class="form-group">
+                                <label>Object Type</label>
+                                <select class="input-field" id="aObject">
+                                    <option value="car">🚗 Car</option>
+                                    <option value="laptop">💻 Laptop</option>
+                                    <option value="package">📦 Package</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Claim Description</label>
+                            <textarea class="input-field" id="aClaim" rows="4" placeholder="Describe the damage claim in detail..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Image Paths</label>
+                            <input type="text" class="input-field" id="aImages" placeholder="images/test/case_001/img1.jpg;img2.jpg">
+                        </div>
+                        <button class="btn btn--primary btn--full" id="analyzeNowBtn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            Analyze Now
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card" id="analysisResultCard" style="display:none">
+                    <div class="card__header"><h3>Analysis Result</h3></div>
+                    <div class="card__body">
+                        <div class="result-tiles" id="resultTiles"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════ RESULTS PAGE ══════════ -->
+        <section class="page" id="page-results">
+            <div class="card">
+                <div class="card__header">
+                    <h3>Processed Results <span class="header-count" id="resultCount"></span></h3>
+                    <div class="card__actions">
+                        <select class="select-field" id="statusFilterSel">
+                            <option value="">All Statuses</option>
+                            <option value="supported">Supported</option>
+                            <option value="contradicted">Contradicted</option>
+                            <option value="not_enough_information">Insufficient</option>
+                        </select>
+                        <select class="select-field" id="sevFilterSel">
+                            <option value="">All Severities</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card__body card__body--flush">
+                    <div class="table-wrap">
+                        <table class="tbl" id="resultsTable">
+                            <thead><tr><th>User</th><th>Object</th><th>Issue</th><th>Part</th><th>Status</th><th>Severity</th><th>Evidence</th><th>Risk</th><th>Justification</th></tr></thead>
+                            <tbody id="resultsBody">
+                                <tr><td colspan="9"><div class="empty-placeholder"><span>No results yet &mdash; run analysis or upload output.csv</span></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal-backdrop" id="modal">
+        <div class="modal-panel">
+            <div class="modal-panel__header">
+                <h2 id="modalTitle">Claim Details</h2>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-panel__body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-stack" id="toasts"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

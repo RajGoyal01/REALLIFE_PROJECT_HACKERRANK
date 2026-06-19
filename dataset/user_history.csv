@@ -1,0 +1,9 @@
+user_id,past_claim_count,accept_claim,manual_review_claim,rejected_claim,last_90_days_claim_count,history_flags,history_summary
+user_001,2,2,0,0,1,none,Normal user with clean history
+user_002,0,0,0,0,0,none,First-time claimant
+user_003,1,1,0,0,1,none,One prior accepted claim
+user_004,8,5,2,1,4,frequent_claims;prior_rejection,High volume claimant with previous rejections
+user_005,3,2,1,0,2,none,Moderate history
+user_006,0,0,0,0,0,none,New user
+user_007,1,1,0,0,0,none,Single past claim accepted
+user_008,6,4,1,1,3,flagged_user,Flagged for suspicious pattern

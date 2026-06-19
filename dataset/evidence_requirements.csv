@@ -1,0 +1,11 @@
+requirement_id,claim_object,applies_to,minimum_image_evidence
+REQ001,car,dent or scratch,At least one clear close-up photo showing the damage area
+REQ002,car,crack,At least one photo showing the crack with visible extent
+REQ003,car,glass_shatter,At least one photo showing the shattered glass area
+REQ004,car,broken_part or missing_part,At least one photo showing the affected part or where it should be
+REQ005,laptop,crack or glass_shatter,At least one close-up of the screen or affected surface
+REQ006,laptop,broken_part,At least one photo showing the broken component
+REQ007,laptop,water_damage,At least one photo showing water damage evidence
+REQ008,package,torn_packaging or crushed_packaging,At least one photo showing the damaged packaging
+REQ009,package,missing_part,At least one photo of the opened package showing missing contents
+REQ010,all,stain or water_damage,At least one close-up photo of the affected area

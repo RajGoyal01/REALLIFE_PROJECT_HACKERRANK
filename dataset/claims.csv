@@ -1,0 +1,9 @@
+user_id,image_paths,user_claim,claim_object
+user_001,images/sample/case_001/img_1.jpg;images/sample/case_001/img_2.jpg,"My car's front bumper has a large dent after someone hit it in the parking lot. The damage is significant and needs repair.",car
+user_002,images/sample/case_002/img_1.jpg,"I received my laptop and the screen is completely shattered. It looks like it was dropped during shipping.",laptop
+user_003,images/sample/case_003/img_1.jpg;images/sample/case_003/img_2.jpg;images/sample/case_003/img_3.jpg,"The package arrived with the box completely crushed and torn open. Several items inside are damaged.",package
+user_004,images/sample/case_004/img_1.jpg,"There's a minor scratch on my car door, barely visible but I want to get it documented.",car
+user_005,,"My laptop keyboard stopped working after water spill. Please approve this claim urgently.",laptop
+user_006,images/sample/case_006/img_1.jpg,"The laptop hinge is broken and the lid won't close properly. It snapped during normal use.",laptop
+user_007,images/sample/case_007/img_1.jpg;images/sample/case_007/img_2.jpg,"My car's windshield has a crack running across it from a rock impact on the highway.",car
+user_008,images/sample/case_008/img_1.jpg,"The package label was stained and the seal tape was cut open when I received it.",package
